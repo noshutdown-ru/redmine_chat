@@ -1,0 +1,68 @@
+<% html_title l(:label_chat) %>
+
+<h2><%= l(:label_chat) %></h2>
+
+<div id="redmine-chat-app" class="rc-app"
+     data-room-id="<%= @active_room&.id %>"
+     data-last-id="<%= @messages.last&.id.to_i %>"
+     data-current-user="<%= User.current.id %>">
+
+  <div class="rc-sidebar">
+    <h3><%= l(:label_chat_rooms) %></h3>
+    <ul class="rc-room-list">
+      <% @rooms.each do |room| %>
+        <li class="<%= 'active' if @active_room && room.id == @active_room.id %>">
+          <%= link_to room.display_name(User.current), chat_room_path(room_id: room.id) %>
+          <span class="rc-room-badge" data-room-id="<%= room.id %>" style="display:none;"></span>
+        </li>
+      <% end %>
+      <% if @rooms.empty? %>
+        <li class="rc-empty"><%= l(:label_no_data) %></li>
+      <% end %>
+    </ul>
+
+    <h3><%= l(:label_chat_new_direct) %></h3>
+    <%= form_tag chat_rooms_path, method: :post, class: 'rc-new-direct' do %>
+      <select name="target_user_id">
+        <% @members.each do |u| %>
+          <option value="<%= u.id %>"><%= u.name %></option>
+        <% end %>
+      </select>
+      <%= submit_tag l(:button_chat_start), name: nil %>
+    <% end %>
+
+    <h3><%= l(:label_chat_new_group) %></h3>
+    <%= form_tag chat_rooms_path, method: :post, class: 'rc-new-group' do %>
+      <p><%= text_field_tag :name, '', placeholder: l(:field_name) %></p>
+      <div class="rc-member-picker">
+        <% @members.each do |u| %>
+          <label class="rc-member"><%= check_box_tag 'user_ids[]', u.id %> <%= u.name %></label>
+        <% end %>
+      </div>
+      <%= submit_tag l(:button_chat_create), name: nil %>
+    <% end %>
+  </div>
+
+  <div class="rc-main">
+    <% if @active_room %>
+      <h3 class="rc-room-title"><%= @active_room.display_name(User.current) %></h3>
+      <div id="rc-messages" class="rc-messages">
+        <% @messages.each do |m| %>
+          <div class="rc-message <%= 'mine' if m.user_id == User.current.id %>" data-id="<%= m.id %>">
+            <div class="rc-meta">
+              <span class="rc-author"><%= h m.author&.name %></span>
+              <span class="rc-time"><%= m.created_at&.strftime('%Y-%m-%d %H:%M') %></span>
+            </div>
+            <div class="rc-content"><%= simple_format(h(m.content)) %></div>
+          </div>
+        <% end %>
+      </div>
+      <form id="rc-send-form" class="rc-send-form" data-room-id="<%= @active_room.id %>">
+        <textarea id="rc-input" name="content" rows="2" placeholder="<%= l(:label_chat_type_message) %>"></textarea>
+        <button type="submit" class="rc-send-btn"><%= l(:button_chat_send) %></button>
+      </form>
+    <% else %>
+      <p class="nodata"><%= l(:label_chat_no_room) %></p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<% settings = @settings || Setting.plugin_redmine_chat %>
+<div class="box tabular settings">
+  <p><em class="info"><%= l(:text_chat_settings_info) %></em></p>
+
+  <p>
+    <label><%= l(:field_chat_poll_interval) %></label>
+    <%= text_field_tag 'settings[poll_interval]', settings['poll_interval'], size: 6 %>
+  </p>
+
+  <p>
+    <label><%= l(:field_chat_sound_enabled) %></label>
+    <%= hidden_field_tag 'settings[sound_enabled]', '0' %>
+    <%= check_box_tag 'settings[sound_enabled]', '1', settings['sound_enabled'].to_s == '1' %>
+  </p>
+
+  <p>
+    <label><%= l(:field_chat_desktop_enabled) %></label>
+    <%= hidden_field_tag 'settings[desktop_enabled]', '0' %>
+    <%= check_box_tag 'settings[desktop_enabled]', '1', settings['desktop_enabled'].to_s == '1' %>
+  </p>
+</div>
