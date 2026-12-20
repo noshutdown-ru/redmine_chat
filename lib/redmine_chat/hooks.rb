@@ -7,9 +7,8 @@ module RedmineChat
     def view_layouts_base_html_head(context = {})
       return '' unless User.current.logged?
 
-      settings   = Setting.plugin_redmine_chat || {}
-      base       = Redmine::Utils.relative_url_root.to_s
-      asset_base = "#{base}/plugin_assets/redmine_chat"
+      settings = Setting.plugin_redmine_chat || {}
+      base     = Redmine::Utils.relative_url_root.to_s
 
       cfg = {
         pollUrl:        "#{base}/chat/poll",
@@ -20,13 +19,28 @@ module RedmineChat
         currentUserId:  User.current.id
       }
 
+      vc = context[:controller].view_context
       out = +''
-      out << %(<link rel="stylesheet" href="#{asset_base}/stylesheets/redmine_chat.css">\n)
-      out << %(<script>window.RedmineChatConfig = #{cfg.to_json};</script>\n)
-      out << %(<script src="#{asset_base}/javascripts/redmine_chat.js" defer></script>\n)
+      out << vc.stylesheet_link_tag('redmine_chat', plugin: 'redmine_chat')
+      out << %(\n<script>window.RedmineChatConfig = #{cfg.to_json};</script>\n)
+      out << vc.javascript_include_tag('redmine_chat', plugin: 'redmine_chat', defer: true)
       out.html_safe
     rescue => e
       Rails.logger.error("[redmine_chat] head hook failed: #{e.message}") if defined?(Rails)
+      ''
+    end
+
+    # Floating chat widget (launcher + side window), rendered at the end of
+    # every logged-in page except /chat itself, which renders the same UI
+    # full-page.
+    def view_layouts_base_body_bottom(context = {})
+      controller = context[:controller]
+      return '' unless controller && User.current.logged?
+      return '' if controller.controller_name == 'chat' && controller.action_name == 'index'
+
+      controller.send(:render_to_string, partial: 'chat/widget')
+    rescue => e
+      Rails.logger.error("[redmine_chat] widget hook failed: #{e.message}") if defined?(Rails)
       ''
     end
   end

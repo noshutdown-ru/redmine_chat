@@ -33,6 +33,7 @@ module RedmineChat
         ChatNotification.create(
           user_id: user.id,
           issue_id: issue.id,
+          issue_subject: issue.subject,
           message: text,
           read: false
         )

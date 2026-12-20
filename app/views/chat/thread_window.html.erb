@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="<%= User.current.language %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+  <title><%= "#{@root.author.name}: #{@root.content.truncate(50)}" %></title>
+  <%= stylesheet_link_tag 'redmine_chat', plugin: 'redmine_chat' %>
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; font-family: inherit; }
+    .rc-tw { display: flex; flex-direction: column; height: 100vh; padding: 10px 12px 12px; box-sizing: border-box; }
+    .rc-tw-head {
+      padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #e2e2e2;
+      font-weight: bold; font-size: 13px; word-break: break-word;
+    }
+    .rc-tw .rc-messages { flex: 1 1 auto; min-height: 0; max-height: none; border: none; padding: 4px 0; }
+  </style>
+</head>
+<body>
+<div class="rc-tw" data-root-id="<%= @root.id %>">
+  <div class="rc-tw-head"><%= "#{@root.author.name}: #{@root.content}" %></div>
+  <div id="rc-tw-messages" class="rc-messages">
+    <% @replies.each do |m| %>
+      <div class="rc-message rc-m<%= ' mine' if m.user_id == User.current.id %>" data-id="<%= m.id %>">
+        <div class="rc-m-body">
+          <div class="rc-meta">
+            <span class="rc-author"><%= m.author&.name %></span>
+            <span class="rc-time"><%= m.created_at&.strftime('%Y-%m-%d %H:%M') %></span>
+          </div>
+          <div class="rc-content"><%= simple_format(h(m.content)) %></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <form id="rc-tw-form" class="rc-send-form">
+    <textarea id="rc-tw-input" rows="2" placeholder="<%= l(:label_chat_type_message) %>"></textarea>
+    <button type="submit" class="rc-send-btn"><%= l(:button_chat_send) %></button>
+  </form>
+</div>
+<script>
+(function () {
+  'use strict';
+  var rootId = document.querySelector('.rc-tw').getAttribute('data-root-id');
+  var box = document.getElementById('rc-tw-messages');
+  var form = document.getElementById('rc-tw-form');
+  var input = document.getElementById('rc-tw-input');
+  var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+  var base = '<%= j chat_path %>';
+  var lastId = 0;
+  var maxId = box ? (function () {
+    var ids = box.querySelectorAll('[data-id]');
+    var mx = 0;
+    ids.forEach(function (el) { mx = Math.max(mx, parseInt(el.getAttribute('data-id'), 10) || 0); });
+    return mx;
+  })() : 0;
+  lastId = maxId;
+  box.scrollTop = box.scrollHeight;
+
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = (s == null) ? '' : s;
+    return d.innerHTML;
+  }
+
+  function append(m) {
+    if (box.querySelector('[data-id="' + m.id + '"]')) { return; }
+    var div = document.createElement('div');
+    div.className = 'rc-message rc-m' + (m.mine ? ' mine' : '');
+    div.setAttribute('data-id', m.id);
+    div.innerHTML = '<div class="rc-m-body"><div class="rc-meta"><span class="rc-author">' + esc(m.author) +
+      '</span> <span class="rc-time">' + esc(m.created_at) + '</span></div><div class="rc-content">' +
+      esc(m.content).split('\\n').join('<br>') + '</div></div>';
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function poll() {
+    fetch(base + '/messages/' + rootId + '/thread?since_id=' + lastId, {
+      headers: { 'Accept': 'application/json' }, credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      (data.messages || []).forEach(function (m) {
+        if (m.id > lastId) { lastId = m.id; }
+        append(m);
+      });
+    }).catch(function () {});
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var content = (input.value || '').trim();
+    if (!content) { return; }
+    input.value = '';
+    fetch(base + '/messages/' + rootId + '/thread', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'X-CSRF-Token': csrf, 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      credentials: 'same-origin',
+      body: 'authenticity_token=' + encodeURIComponent(csrf) + '&content=' + encodeURIComponent(content)
+    }).then(function (r) { return r.json(); }).then(function (m) {
+      if (m && m.id) { if (m.id > lastId) { lastId = m.id; } append(m); }
+    }).catch(function () { /* ignore */ });
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (form.requestSubmit) { form.requestSubmit(); }
+    }
+  });
+
+  setInterval(poll, 3000);
+})();
+</script>
+</body>
+</html>

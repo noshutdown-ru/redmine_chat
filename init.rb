@@ -7,11 +7,11 @@
 
 Redmine::Plugin.register :redmine_chat do
   name        'Redmine Chat'
-  author      'Nikolay Ilinov'
+  author      'noshutdown.ru'
   description 'A fast chat for Redmine users with real-time-style polling, unread count badges, sound and native desktop notifications, plus automatic notifications about issue updates.'
   version     '1.0.0'
-  url         'https://example.com/redmine_chat'
-  author_url  'https://example.com'
+  url         'https://github.com/noshutdown-ru/redmine_chat'
+  author_url  'https://noshutdown.ru/'
 
   # Compatible with the latest Redmine 6.x line (and 5.x).
   requires_redmine version_or_higher: '5.0.0'
@@ -31,6 +31,14 @@ Redmine::Plugin.register :redmine_chat do
        caption: :label_chat,
        html: { class: 'redmine-chat-menu' },
        if: proc { User.current.logged? }
+
+  menu :admin_menu, :redmine_chat_emojis,
+       { controller: 'chat', action: 'emojis' },
+       caption: :label_chat_custom_emoji
+
+  menu :admin_menu, :redmine_chat_channels,
+       { controller: 'chat', action: 'channels' },
+       caption: :label_chat_channels
 end
 
 # Load hooks (asset injection + issue notifications).

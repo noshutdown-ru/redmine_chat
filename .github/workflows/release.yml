@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+
+      - name: Package plugin zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cd "$GITHUB_WORKSPACE/.."
+          zip -r "/tmp/redmine_chat-${VERSION}.zip" redmine_chat \
+            -x 'redmine_chat/.git/*' \
+               'redmine_chat/.github/*' \
+               'redmine_chat/.idea/*' \
+               'redmine_chat/test/*'
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Redmine Chat ${GITHUB_REF_NAME}
+          files: /tmp/redmine_chat-*.zip
+          generate_release_notes: true
