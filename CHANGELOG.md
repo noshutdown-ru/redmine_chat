@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4 (2026-12-20)
+
+### Changed
+- CI split by branch: tests run on pull requests (validation before merge);
+  pushes to main/master go straight to the changelog-driven release.
+- Release workflow no longer reruns the test suite — merged code is already
+  validated in the PR.
+- Tests run against the plugin checkout path directly (no symlink indirection)
+  and the plugin link step asserts the test directory exists.
+
 ## 1.0.3 (2026-12-20)
 
 ### Fixed

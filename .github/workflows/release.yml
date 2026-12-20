@@ -11,68 +11,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: redmine
-          POSTGRES_PASSWORD: redmine
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U redmine"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      RAILS_ENV: test
     steps:
       - name: Checkout plugin
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Checkout Redmine
-        uses: actions/checkout@v4
-        with:
-          repository: redmine/redmine
-          ref: 7.0-stable
-          path: redmine
-
-      - name: Link plugin into Redmine
-        run: ln -s "$GITHUB_WORKSPACE/redmine_chat" "$GITHUB_WORKSPACE/redmine/plugins/redmine_chat"
-
-      # Redmine's Gemfile picks the DB adapter gems from config/database.yml,
-      # so the file must exist before bundle install pulls in `pg`.
-      - name: Configure test database
-        working-directory: redmine
-        run: |
-          cat > config/database.yml <<EOF
-          test:
-            adapter: postgresql
-            database: redmine_test
-            host: 127.0.0.1
-            username: redmine
-            password: redmine
-            encoding: utf8
-          EOF
-
-      - name: Set up Ruby and gems
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.4'
-          bundler-cache: true
-          working-directory: redmine
-
-      - name: Prepare database
-        working-directory: redmine
-        run: |
-          bin/rails db:prepare
-          bin/rails redmine:plugins:migrate
-
-      - name: Run plugin tests
-        working-directory: redmine
-        run: bin/rails test "$GITHUB_WORKSPACE/redmine_chat/test"
 
       - name: Extract version and notes from CHANGELOG
         id: changelog
