@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.3 (2026-12-20)
+
+### Fixed
+- CI: the plugin test helper now locates the Redmine checkout for both
+  layouts — inside a Redmine tree (dev/docker) and as a standalone sibling
+  checkout (GitHub Actions).
+
+## 1.0.2 (2026-12-20)
+
+### Fixed
+- CI: the plugin test runner now points at the plugin's checkout path directly
+  instead of going through the symlink, and the link step asserts the test
+  directory exists (previous runs died with a LoadError before any test ran).
+
 ## 1.0.1 (2026-12-20)
 
 ### Fixed

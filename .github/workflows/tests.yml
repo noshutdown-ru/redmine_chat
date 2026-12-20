@@ -40,7 +40,10 @@ jobs:
           path: redmine
 
       - name: Link plugin into Redmine
-        run: ln -s "$GITHUB_WORKSPACE/redmine_chat" "$GITHUB_WORKSPACE/redmine/plugins/redmine_chat"
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/redmine/plugins"
+          ln -sfn "$GITHUB_WORKSPACE/redmine_chat" "$GITHUB_WORKSPACE/redmine/plugins/redmine_chat"
+          ls -la "$GITHUB_WORKSPACE/redmine/plugins/redmine_chat/test"
 
       # Redmine's Gemfile picks the DB adapter gems from config/database.yml,
       # so the file must exist before bundle install pulls in `pg`.
@@ -72,4 +75,4 @@ jobs:
 
       - name: Run plugin tests
         working-directory: redmine
-        run: bin/rails test plugins/redmine_chat/test
+        run: bin/rails test "$GITHUB_WORKSPACE/redmine_chat/test"
