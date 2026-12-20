@@ -72,7 +72,7 @@ jobs:
 
       - name: Run plugin tests
         working-directory: redmine
-        run: bin/rails test plugins/redmine_chat/test
+        run: bin/rails test "$GITHUB_WORKSPACE/redmine_chat/test"
 
       - name: Extract version and notes from CHANGELOG
         id: changelog
