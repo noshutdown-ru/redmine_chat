@@ -42,15 +42,8 @@ jobs:
       - name: Link plugin into Redmine
         run: ln -s "$GITHUB_WORKSPACE/redmine_chat" "$GITHUB_WORKSPACE/redmine/plugins/redmine_chat"
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.4'
-
-      - name: Install gems
-        working-directory: redmine
-        run: bundle install --jobs 4 --retry 3
-
+      # Redmine's Gemfile picks the DB adapter gems from config/database.yml,
+      # so the file must exist before bundle install pulls in `pg`.
       - name: Configure test database
         working-directory: redmine
         run: |
@@ -63,6 +56,13 @@ jobs:
             password: redmine
             encoding: utf8
           EOF
+
+      - name: Set up Ruby and gems
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+          working-directory: redmine
 
       - name: Prepare database
         working-directory: redmine
