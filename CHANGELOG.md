@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1 (2026-12-20)
+
+### Fixed
+- CI: `config/database.yml` is written before `bundle install`, so the
+  PostgreSQL adapter gem (`pg`) is actually installed (previous builds fell
+  back to sqlite and crashed on boot).
+
+### Changed
+- Release pipeline is changelog-driven: pushing to main runs the test suite,
+  then takes the version and release notes from the newest CHANGELOG section,
+  creates the git tag, and publishes a GitHub release with the installable
+  plugin zip. Already-released versions are skipped automatically.
+
 ## 1.0.0 (2026-12-20)
 
 ### Added

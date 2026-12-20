@@ -9,7 +9,7 @@ Redmine::Plugin.register :redmine_chat do
   name        'Redmine Chat'
   author      'noshutdown.ru'
   description 'A fast chat for Redmine users with real-time-style polling, unread count badges, sound and native desktop notifications, plus automatic notifications about issue updates.'
-  version     '1.0.0'
+  version     '1.0.1'
   url         'https://github.com/noshutdown-ru/redmine_chat'
   author_url  'https://noshutdown.ru/'
 
