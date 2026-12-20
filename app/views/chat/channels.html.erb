@@ -1,0 +1,51 @@
+<% html_title l(:label_chat_channels) %>
+
+<h2><%= l(:label_chat_channels) %></h2>
+
+<div class="box">
+  <p><em class="info"><%= l(:text_chat_channels_info) %></em></p>
+
+  <% if @channels.empty? %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% else %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th><%= l(:field_name) %></th>
+          <th><%= l(:label_chat_members) %></th>
+          <th><%= l(:label_chat_messages) %></th>
+          <th><%= l(:label_chat_retention) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @channels.each do |room| %>
+          <tr>
+            <td>
+              <%= form_tag chat_rename_channel_path(id: room.id), class: 'rc-admin-inline' do %>
+                <%= text_field_tag :name, room.name, size: 24 %>
+                <%= submit_tag l(:button_rename), name: nil, class: 'button-small' %>
+              <% end %>
+            </td>
+            <td><%= room.chat_room_users.count %></td>
+            <td><%= room.chat_messages.count %></td>
+            <td>
+              <%= form_tag chat_channel_retention_path(id: room.id), class: 'rc-admin-inline' do %>
+                <%= select_tag :retention_days,
+                    options_for_select(ChatRoom::RETENTION_OPTIONS.map { |d|
+                      [d.nil? ? l(:label_chat_retention_unlimited) : l(:label_chat_retention_days, count: d), d || '']
+                    }, room.retention_days || '') %>
+                <%= submit_tag l(:button_apply), name: nil, class: 'button-small' %>
+              <% end %>
+            </td>
+            <td class="buttons">
+              <%= link_to l(:button_delete), chat_destroy_channel_path(id: room.id),
+                          method: :delete,
+                          data: { confirm: l(:text_chat_channel_delete_confirm) } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

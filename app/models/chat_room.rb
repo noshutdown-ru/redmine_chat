@@ -7,6 +7,8 @@ class ChatRoom < ActiveRecord::Base
 
   validates :name, presence: true, unless: :is_direct?
 
+  RETENTION_OPTIONS = [nil, 30, 180, 365, 1825, 3650].freeze
+
   # Human friendly title. Direct rooms are named after the other member(s).
   def display_name(current_user = User.current)
     return name if name.present? && !is_direct?

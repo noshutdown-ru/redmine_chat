@@ -1,0 +1,110 @@
+<%# Chat UI: floating widget on every page (launcher + docked panel), or
+    page_mode: full-page version rendered by /chat itself.
+    Without JS the launcher simply links to the full /chat page. %>
+<% page_mode = local_assigns.fetch(:page_mode, false) %>
+<div id="rc-widget-root" class="<%= 'rc-page-mode' if page_mode %>"
+     data-page-mode="<%= page_mode ? '1' : '0' %>"
+     data-open-room-id="<%= local_assigns[:open_room_id].to_i %>"
+     data-current-user="<%= User.current.id %>"
+     data-chat-label="<%= l(:label_chat) %>"
+     data-empty-label="<%= l(:label_chat_no_room) %>"
+     data-issue-label="<%= l(:label_chat_issue) %>"
+     data-search-placeholder="<%= l(:label_chat_search_people) %>"
+     data-open-full="<%= l(:label_chat_open_full) %>"
+     data-select-chat="<%= l(:label_chat_select_conversation) %>"
+     data-new-messages="<%= l(:label_chat_new_messages) %>"
+     data-thread-label="<%= l(:label_chat_thread) %>"
+     data-leave-confirm="<%= l(:text_chat_leave_confirm) %>">
+
+  <a href="<%= chat_path %>" id="rc-launcher" class="rc-launcher" title="<%= l(:label_chat) %>">
+    <span id="rc-launcher-icon">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path fill="currentColor" d="M12 3C6.9 3 3 6.5 3 10.8c0 2.4 1.2 4.5 3.2 5.9-.1 1-.5 2.2-1.5 3.3 1.9-.2 3.4-.9 4.4-1.6.9.2 1.9.4 2.9.4 5.1 0 9-3.5 9-7.9S17.1 3 12 3z"/>
+      </svg>
+    </span>
+    <span class="rc-launcher-badge" style="display:none;"></span>
+  </a>
+
+  <div id="rc-widget" class="rc-widget" style="<%= page_mode ? 'display:flex;' : 'display:none;' %>">
+    <% unless page_mode %>
+    <div id="rc-widget-resizer" class="rc-resizer" title="<%= l(:label_chat_resize) %>"></div>
+    <% end %>
+    <aside class="rc-side">
+      <div class="rc-side-head">
+        <span class="rc-side-title"><%= l(:label_chat) %></span>
+        <select id="rc-pref-select" class="rc-pref-select" title="<%= l(:label_chat_notify_pref) %>">
+          <option value="all"><%= l(:label_chat_notify_all) %></option>
+          <option value="mentions"><%= l(:label_chat_notify_mentions) %></option>
+          <option value="none"><%= l(:label_chat_notify_none) %></option>
+        </select>
+      </div>
+      <div class="rc-side-search">
+        <input type="text" id="rc-side-search" placeholder="<%= l(:label_chat_search_people) %>" autocomplete="off">
+        <div id="rc-side-results" class="rc-side-results" style="display:none;"></div>
+      </div>
+      <div id="rc-side-lists" class="rc-side-lists">
+        <div class="rc-section" id="rc-sec-issues">
+          <h4><%= l(:label_chat_section_issues) %></h4>
+          <div class="rc-items" data-section="issues"></div>
+        </div>
+        <div class="rc-section" id="rc-sec-direct">
+          <h4><%= l(:label_chat_section_direct) %></h4>
+          <div class="rc-items" data-section="direct"></div>
+        </div>
+        <div class="rc-section" id="rc-sec-groups">
+          <h4><%= l(:label_chat_section_groups) %></h4>
+          <div class="rc-items" data-section="groups"></div>
+        </div>
+      </div>
+      <a id="rc-side-full" href="<%= chat_path %>" class="rc-side-full"><%= l(:label_chat_open_full) %> &rarr;</a>
+      <% if page_mode %>
+      <details id="rc-new-group" class="rc-new-group">
+        <summary><%= l(:label_chat_new_group) %></summary>
+        <form id="rc-new-group-form">
+          <input type="text" name="name" placeholder="<%= l(:field_name) %>" autocomplete="off">
+          <div id="rc-group-members" class="rc-group-members"></div>
+          <button type="submit" class="rc-send-btn"><%= l(:button_chat_create) %></button>
+        </form>
+      </details>
+      <% end %>
+    </aside>
+    <div id="rc-side-resizer" class="rc-resizer" title="<%= l(:label_chat_resize) %>"></div>
+    <main class="rc-pane" id="rc-pane">
+      <div id="rc-pane-empty" class="rc-pane-empty"><%= l(:label_chat_select_conversation) %></div>
+      <div id="rc-pane-chat" class="rc-pane-chat" style="display:none;">
+        <header class="rc-pane-head">
+          <span id="rc-chat-title"></span>
+          <a id="rc-issue-link" class="rc-widget-btn" style="display:none;" target="_blank" rel="noopener" title="<%= l(:label_chat_open_issue) %>">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          </a>
+          <button type="button" id="rc-leave-btn" class="rc-widget-btn" style="display:none;" title="<%= l(:label_chat_leave) %>"><%= l(:label_chat_leave) %></button>
+          <button type="button" id="rc-mute-btn" class="rc-widget-btn" title="<%= l(:label_chat_mute) %>">&#128276;</button>
+        </header>
+        <div id="rc-widget-messages" class="rc-messages rc-widget-messages"></div>
+        <div id="rc-mention-list" class="rc-mention-list" style="display:none;"></div>
+        <div id="rc-emoji-picker" class="rc-emoji-picker" style="display:none;"></div>
+        <form id="rc-widget-form" class="rc-send-form rc-widget-send">
+          <textarea id="rc-widget-input" name="content" rows="2" placeholder="<%= l(:label_chat_type_message) %>" autocomplete="off"></textarea>
+          <button type="button" id="rc-emoji-btn" class="rc-widget-btn" title="<%= l(:label_chat_emoji) %>">&#128512;</button>
+          <button type="submit" class="rc-send-btn"><%= l(:button_chat_send) %></button>
+        </form>
+      </div>
+      <div id="rc-thread-resizer" class="rc-resizer"></div>
+      <div id="rc-pane-thread" class="rc-pane-thread" style="display:none;">
+        <header class="rc-pane-head">
+          <button type="button" id="rc-thread-back" class="rc-widget-btn" title="<%= l(:label_chat_back) %>">&larr;</button>
+          <span><%= l(:label_chat_thread) %></span>
+          <button type="button" id="rc-thread-popout" class="rc-widget-btn" title="<%= l(:label_chat_open_thread_window) %>">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </button>
+        </header>
+        <div id="rc-thread-messages" class="rc-messages rc-widget-messages"></div>
+        <div id="rc-thread-mention-list" class="rc-mention-list" style="display:none;"></div>
+        <form id="rc-thread-form" class="rc-send-form rc-widget-send">
+          <textarea id="rc-thread-input" name="content" rows="2" placeholder="<%= l(:label_chat_type_message) %>" autocomplete="off"></textarea>
+          <button type="submit" class="rc-send-btn"><%= l(:button_chat_send) %></button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
